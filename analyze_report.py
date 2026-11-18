@@ -18,7 +18,7 @@ try:
     data = json.loads(REPORT.read_text(encoding="utf-8"))
 except (json.JSONDecodeError, OSError) as exc:
     print(f"ERROR: Could not read report: {exc}")
-    return 2
+        return 2
 
 findings = []
 

@@ -3,7 +3,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-Report = Path ("reports/zap-report.json")
+REPORT = Path ("reports/zap-report.json")
 
 # Initial policy: fail on High-risk findings.
 # Tune this policy after reviewing scanner results. 
@@ -14,18 +14,19 @@ def main():
         print(f"ERROR: Report not found: {REPORT}")
         return 2
 
-try: 
-    data = json.loads(REPORT.read_text(encoding="utf-8"))
-except (json.JSONDecodeError, OSError) as exc:
-    print(f"ERROR: Could not read report: {exc}")
-    return 2
+    try: 
+        data = json.loads(REPORT.read_text(encoding="utf-8"))
+
+    except (json.JSONDecodeError, OSError) as exc:
+        print(f"ERROR: Could not read report: {exc}")
+        return 2
     
 
-findings = []
+    findings = []
 
-for site in data.get("site", []):
-    for alert in site.get("alerts", []):
-        risk = alert.get("riskdesc", "Unknown").split() [0] .lower()
+    for site in data.get("site", []):
+        for alert in site.get("alerts", []):
+         risk = alert.get("riskdesc", "Unknown").split() [0] .lower()
 
     finding = {
         "risk": risk,
@@ -36,33 +37,33 @@ for site in data.get("site", []):
     }
     findings.append (finding)
 
-counts = Counter(item["risk"] for item in findings)
+    counts = Counter(item["risk"] for item in findings)
 
-print("\n=== ZAP Security Summary ===")
-print(f"Total findings: {len(findings)}")
+    print("\n=== ZAP Security Summary ===")
+    print(f"Total findings: {len(findings)}")
 
-for risk in ("high", "medium", "low", "informational", "unknown"):
-    print(f"{risk.title()}: {counts[risk]}")
+    for risk in ("high", "medium", "low", "informational", "unknown"):
+        print(f"{risk.title()}: {counts[risk]}")
 
-for item in findings:
-    print(f"\n[{item['risk'].upper()}] {item['name']}")
+    for item in findings:
+        print(f"\n[{item['risk'].upper()}] {item['name']}")
     print(f"URL: {item['url']}")
     print(f"Description: {item['description']}")
     print(f"Remediation: {item['solution']}")
 
-blockers = [
-    item for item in findings
-    if item["risk"] in FAIL_LEVELS
-]
+    blockers = [
+        item for item in findings
+            if item["risk"] in FAIL_LEVELS
+    ]
 
-print(f"\nPolicy blaocker: {len(blockers)}")
+    print(f"\nPolicy blaocker: {len(blockers)}")
 
-if blockers:
-    print("Security GATE: FAIL")
-    return 1
+    if blockers:
+        print("Security GATE: FAIL")
+        return 1
 
-print("Security GATE: PASS")
-return 0
+    print("Security GATE: PASS")
+    return 0
 
-if __name__ == "__main__":
-    sys.exit(main())
+    if __name__ == "__main__":
+        sys.exit(main())

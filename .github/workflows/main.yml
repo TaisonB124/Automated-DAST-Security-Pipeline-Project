@@ -45,5 +45,59 @@ jobs:
       echo "Juice Shop failed to start"
       exit 1
 
+      name: Run OWASP ZAP Baseline Scan
+      continue-on-error: true
+      run: |
+        podman run --rm \
+          network zap-network \
+          -v "$GITHUB_WORKSPACE/reports:/zap/wrk" \
+          ghcr.io/zaproxy/zaproxy:stable \
+          zap-baseline.py \
+          -t http://juice-shop:3000 \
+          -J /zap/wrk/zap-report.json \
+          -r /zap/wrk/zap-report.html
+
+            name: Upload Zap Reports
+            if: always()
+            uses: actions/upload-artifact@v4
+            with:
+              name: zap-reports
+              path: reports /
+              retention-days: 7
+              if-no-files-found: warn
+
+                name: Cleanup Podman containers
+                if: always()
+                run: |
+                  podman rm -f juice-shop || true
+                  podman network rm zap-network || true
+
+              analyze_findings:
+                name: Analyze Security Findings
+                runs-on: self-hosted
+                needs: zap_baseline
+
+                steps:
+                  name: Checkout repository
+                  uses: actions/checkout@v4
+                    
+                    name: Download ZAP Reports
+                    uses: actions/download-artifact@v4
+                    with:
+                      name: zap-reports
+                      path: reports /
+
+                    name: Set up Python
+                    uses: actions/setup-python@v5
+                    with:
+                      python-versions: '3.12'
+
+                    name: Analyze Findings
+                    run: | 
+                      python scripts/analyze_report.py
+                      
+            
+            
+
       
     

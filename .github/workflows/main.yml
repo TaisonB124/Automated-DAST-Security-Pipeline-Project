@@ -5,49 +5,47 @@ on:
 
 permissions:
   contents: read
-
 jobs:
   zap_baseline:
-  name: OWASP ZAP Security Scan
-  runs-on: self-hosted
+    name: OWASP ZAP Security Scan
+    runs-on: self-hosted
 
-  steps:
-    name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+     - name: Checkout repository
+       uses: actions/checkout@v4
+    
+     - name: Create reports directory
+       run: mkdir -p reports
 
-    name: Create reports directory
-    run: mkdir -p reports
+     - name: Create Podman network
+       run: podman network create zap-network
 
-    name: Create Podman network
-    run: podman network create zap-network
+     - name: Start Juice Shop
+       run: |
+        podman run -d\
+        name juice-shop\
+        network zap-network\
+        network-alias juice-shop\
+        -p 3000:3000\
+        bkimminich/juice-shop
 
-    name: Start Juice Shop
-    run: |
-      podman run -d\
-      name juice-shop\
-      network zap-network\
-      network-alias juice-shop\
-      -p 3000:3000\
-      bkimminich/juice-shop
+      - name: Wait for Juice Shop
+        run: |
+         for i in{1..30};do
+         if curl -sSf http://localhost:3000 > /dev/bull; then
+         echo "juice Shop is ready!"
+           exit 0
 
-      name: Wait for Juice Shop
-      run: |
-      for i in{1..30};do
-        if curl -sSf http://localhost:3000 > /dev/bull; then
-        echo "juice Shop is ready!"
-        exit 0
-      fi
+       echo "Waiting for Jucie Shop..."
+       sleep 5
+       done
 
-      echo "Waiting for Jucie Shop..."
-      sleep 5
-      done
+       echo "Juice Shop failed to start"
+       exit 1
 
-      echo "Juice Shop failed to start"
-      exit 1
-
-      name: Run OWASP ZAP Baseline Scan
-      continue-on-error: true
-      run: |
+     - name: Run OWASP ZAP Baseline Scan
+       continue-on-error: true
+       run: |
         podman run --rm \
           network zap-network \
           -v "$GITHUB_WORKSPACE/reports:/zap/wrk" \

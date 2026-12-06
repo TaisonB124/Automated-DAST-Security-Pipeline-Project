@@ -18,36 +18,37 @@ jobs:
        run: mkdir -p reports
 
      - name: Create Podman network
-       run: podman network create zap-network
+       run: podman network exists zap-network || podman network create zap-network
 
      - name: Start Juice Shop
        run: |
-        podman run -d\
-        name juice-shop\
-        network zap-network\
-        network-alias juice-shop\
-        -p 3000:3000\
+        podman run -d \
+         --name juice-shop \
+         --network zap-network \
+         --network-alias juice-shop \
+        -p 3000:3000 \
         bkimminich/juice-shop
 
-      - name: Wait for Juice Shop
-        run: |
-         for i in{1..30};do
-         if curl -sSf http://localhost:3000 > /dev/bull; then
-         echo "juice Shop is ready!"
-           exit 0
+     - name: Wait for Juice Shop
+       run: |
+         for i in {1..30}; do
+           if curl -sSf http://localhost:3000 > /dev/null; then
+             echo "Juice Shop is ready!"
+             exit 0 
+           fi
 
-       echo "Waiting for Jucie Shop..."
-       sleep 5
-       done
+           echo "Waiting for Jucie Shop..."
+           sleep 5
+         done
 
-       echo "Juice Shop failed to start"
-       exit 1
+         echo "Juice Shop failed to start"
+         exit 1
 
      - name: Run OWASP ZAP Baseline Scan
        continue-on-error: true
        run: |
         podman run --rm \
-          network zap-network \
+         --network zap-network \
           -v "$GITHUB_WORKSPACE/reports:/zap/wrk" \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
@@ -55,44 +56,44 @@ jobs:
           -J /zap/wrk/zap-report.json \
           -r /zap/wrk/zap-report.html
 
-            name: Upload Zap Reports
-            if: always()
-            uses: actions/upload-artifact@v4
-            with:
-              name: zap-reports
-              path: reports /
-              retention-days: 7
-              if-no-files-found: warn
+     - name: Upload Zap Reports
+       if: always()
+       uses: actions/upload-artifact@v4
+       with:
+          name: zap-reports
+          path: reports /
+          retention-days: 7
+          if-no-files-found: warn
 
-                name: Cleanup Podman containers
-                if: always()
-                run: |
-                  podman rm -f juice-shop || true
-                  podman network rm zap-network || true
+     - name: Cleanup Podman containers
+       if: always()
+       run: |
+         podman rm -f juice-shop || true
+         podman network rm zap-network || true
 
-              analyze_findings:
-                name: Analyze Security Findings
-                runs-on: self-hosted
-                needs: zap_baseline
+  analyze_findings:
+    name: Analyze Security Findings
+    runs-on: self-hosted
+    needs: zap_baseline
 
-                steps:
-                  name: Checkout repository
-                  uses: actions/checkout@v4
+    steps:
+     - name: Checkout repository
+       uses: actions/checkout@v4
                     
-                    name: Download ZAP Reports
-                    uses: actions/download-artifact@v4
-                    with:
-                      name: zap-reports
-                      path: reports /
+     - name: Download ZAP Reports
+       uses: actions/download-artifact@v4
+       with:
+        name: zap-reports
+        path: reports/
 
-                    name: Set up Python
-                    uses: actions/setup-python@v5
-                    with:
-                      python-versions: '3.12'
+     - name: Set up Python
+       uses: actions/setup-python@v5
+       with:
+        python-version: '3.12'
 
-                    name: Analyze Findings
-                    run: | 
-                      python scripts/analyze_report.py
+     - name: Analyze Findings
+       run: | 
+        python scripts/analyze_report.py
                       
             
             

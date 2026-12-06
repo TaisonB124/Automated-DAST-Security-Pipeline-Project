@@ -43,15 +43,26 @@ jobs:
 
          echo "Juice Shop failed to start"
          exit 1
+         
      - name: Pull OWASP ZAP Image
        timeout-minutes: 20
        run: |
         echo "Downloading OWASP Zap image..."
 
-        podman pull \
-         --retry 5 \
-         --retry-delay 10s \
-         ghcr.io/zaproxy/zaproxy:stable
+        IMAGE="ghcr.io/zaproxy/zaproxy:stable"
+        MAX_RETRIES=5
+        ATTEMPT=1
+
+        until podman pull "$IMAGE"; do
+         if [ "$ATTEMPT" -ge "$MAX_RETIRES" ]; then
+           echo "Failed to download ZAP image after $MAX_RETRIES attempts."
+           exit 1
+         fi
+         echo "Download failed. Retrying in 15 seconds..."
+         sleep 15
+         ATTEMPT=$((ATTEMPT + 1))
+        done
+        
         echo "OWASP ZAP image downloaed successfully."
         
      - name: Run OWASP ZAP Baseline Scan

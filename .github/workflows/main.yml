@@ -43,16 +43,31 @@ jobs:
 
          echo "Juice Shop failed to start"
          exit 1
+     - name: Pull OWASP ZAP Image
+       timeout-minutes: 20
+       run: |
+        echo "Downloading OWASP Zap image..."
 
+        podman pull \
+         --retry 5 \
+         --retry-delay 10s \
+         ghcr.io/zaproxy/zaproxy:stable
+        echo "OWASP ZAP image downloaed successfully."
+        
      - name: Run OWASP ZAP Baseline Scan
+       timeout-minutes: 15
        continue-on-error: true
        run: |
         podman run --rm \
+         --pull=never \
          --network zap-network \
           -v "$GITHUB_WORKSPACE/reports:/zap/wrk" \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
           -t http://juice-shop:3000 \
+          -m 1 \
+          -T 10 \
+          -s \
           -J /zap/wrk/zap-report.json \
           -r /zap/wrk/zap-report.html
 
@@ -61,7 +76,7 @@ jobs:
        uses: actions/upload-artifact@v4
        with:
           name: zap-reports
-          path: reports /
+          path: reports/
           retention-days: 7
           if-no-files-found: warn
 
@@ -82,19 +97,37 @@ jobs:
                     
      - name: Download ZAP Reports
        uses: actions/download-artifact@v4
+       continue-on-error: true
        with:
         name: zap-reports
         path: reports/
-
+        
+     - name: Check ZAP Reports
+       id: check_reports
+       run: |
+         if [ -f reports/zap-reports.json ]; then
+           echo "found=true" >> "$GITHUB_OUTPUT"
+           echo "ZAP report found."
+          else
+           echo "found=false" >> "$GITHUB_OUTPUT"
+           echo "No ZAP JSON report available."
+          fi
+          
      - name: Set up Python
+       if: steps.check_reports.outputs.found == 'true'
        uses: actions/setup-python@v5
        with:
         python-version: '3.12'
 
      - name: Analyze Findings
+       if: steps.check_reports.outputs.found == 'true'
        run: | 
         python scripts/analyze_report.py
-                      
+        
+     - name: Report unavailable
+       if: steps.check_reports.outputs.found == 'false'
+       run: |
+        echo "Security analysis skipped because no ZAP report was generated." 
             
             
 

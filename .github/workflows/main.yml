@@ -27,7 +27,7 @@ jobs:
          --network zap-network \
          --network-alias juice-shop \
         -p 3000:3000 \
-        bkimminich/juice-shop
+        docker.io/bkimminich/juice-shop:latest
 
      - name: Wait for Juice Shop
        run: |

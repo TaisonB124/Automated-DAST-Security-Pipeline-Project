@@ -66,7 +66,7 @@ jobs:
         podman run --rm \
          --pull=never \
          --network zap-network \
-          -v "$GITHUB_WORKSPACE/reports:/zap/wrk" \
+          -v "$GITHUB_WORKSPACE/reports:/zap/wrk:rw" \
           ghcr.io/zaproxy/zaproxy:stable \
           zap-baseline.py \
           -t http://juice-shop:3000 \

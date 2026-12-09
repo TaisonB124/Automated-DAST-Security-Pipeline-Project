@@ -78,8 +78,8 @@ jobs:
           -m 1 \
           -T 10 \
           -s \
-          -J /zap/wrk/zap-report.json \
-          -r /zap/wrk/zap-report.html
+          -J zap-report.json \
+          -r zap-report.html
 
      - name: Upload Zap Reports
        if: always()

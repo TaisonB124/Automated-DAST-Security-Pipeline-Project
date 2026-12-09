@@ -61,7 +61,7 @@ jobs:
      - name: Prepare ZAP reports directory
        run: |
           mkdir -p "$GITHUB_WORKSPACE/reports"
-          chmood 777 "$GITHUB_WORKSPACE/reports"
+          chmod 777 "$GITHUB_WORKSPACE/reports"
           ls -ld "$GITHUB_WORKSPACE/reports"
           
      - name: Run OWASP ZAP Baseline Scan

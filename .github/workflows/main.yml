@@ -58,7 +58,12 @@ jobs:
          echo "Please pull the image onto the self-hosted runner."
          exit 1
         fi
-        
+     - name: Prepare ZAP reports directory
+       run: |
+          mkdir -p "$GITHUB_WORKSPACE/reports"
+          chmood 777 "$GITHUB_WORKSPACE/reports"
+          ls -ld "$GITHUB_WORKSPACE/reports"
+          
      - name: Run OWASP ZAP Baseline Scan
        timeout-minutes: 15
        continue-on-error: true

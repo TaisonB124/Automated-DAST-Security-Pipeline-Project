@@ -26,16 +26,16 @@ def main():
 
     for site in data.get("site", []):
         for alert in site.get("alerts", []):
-         risk = alert.get("riskdesc", "Unknown").split() [0] .lower()
-         instances = alert.get("instances", [])
-         urls = sorted({i.get("uri", "") for i in instances if i.get("uri")})
+             risk = alert.get("riskdesc", "Unknown").split() [0] .lower()
+             instances = alert.get("instances", [])
+             urls = sorted({i.get("uri", "") for i in instances if i.get("uri")})
 
-        findings.append({
-            "risk": risk,
-            "name": alert.get("name", "Unamed finding"),
-            "urls": urls,
-            "description": alert.get("desc", ""),
-            "solution": alert.get("solution", ""),
+            findings.append({
+                "risk": risk,
+                "name": alert.get("name", "Unamed finding"),
+                "urls": urls,
+                "description": alert.get("desc", ""),
+                "solution": alert.get("solution", ""),
             })
 
     counts = Counter(item["risk"] for item in findings)
@@ -48,7 +48,7 @@ def main():
 
     for item in findings:
         print(f"\n[{item['risk'].upper()}] {item['name']}")
-        print(f"URL: {item['url']}")
+        print(f"URLs: {', '.join(item['urls'][:5]) or 'Unknown'}")
         print(f"Description: {item['description']}")
         print(f"Remediation: {item['solution']}")
 

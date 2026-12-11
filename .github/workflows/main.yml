@@ -117,7 +117,7 @@ jobs:
        id: check_reports
        run: |
          REPORT="$GITHUB_WORKSPACE/reports/zap-report.json"
-         if [ -f "REPORT" ]; then
+         if [ -f "$REPORT" ]; then
            echo "found=true" >> "$GITHUB_OUTPUT"
            echo "ZAP report found."
           else

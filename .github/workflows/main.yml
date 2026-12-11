@@ -116,7 +116,10 @@ jobs:
      - name: Check ZAP Reports
        id: check_reports
        run: |
-         if [ -f home/admin1/actions-runner/_work/Automated-DAST-Security-Pipeline-Project/Automated-DAST-Security-Pipeline-Projectreports/zap-reports.json ]; then
+         echo "Current workspace: $GITHUB_WORKSPACE"
+         echo "Contents of reports directory:"
+         ls -lah reports/ || true
+         if [ -f "GITHUB_WORKSPACE/reports/zap-report.json" ]; then
            echo "found=true" >> "$GITHUB_OUTPUT"
            echo "ZAP report found."
           else

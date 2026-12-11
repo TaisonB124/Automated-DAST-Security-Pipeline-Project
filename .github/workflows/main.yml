@@ -116,17 +116,18 @@ jobs:
      - name: Check ZAP Reports
        id: check_reports
        run: |
-         echo "Current workspace: $GITHUB_WORKSPACE"
-         echo "Contents of reports directory:"
-         ls -lah reports/ || true
-         if [ -f "GITHUB_WORKSPACE/reports/zap-report.json" ]; then
+         REPORT="$GITHUB_WORKSPACE/reports/zap-report.json"
+         if [ -f "REPORT" ]; then
            echo "found=true" >> "$GITHUB_OUTPUT"
            echo "ZAP report found."
           else
            echo "found=false" >> "$GITHUB_OUTPUT"
            echo "No ZAP JSON report available."
           fi
-          
+     - name: Debug Report Output
+       run: |
+         echo "Report detection output: ${{ steps.check_reports.outputs.found }}"
+         
      - name: Set up Python
        if: steps.check_reports.outputs.found == 'true'
        uses: actions/setup-python@v5

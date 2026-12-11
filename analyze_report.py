@@ -7,7 +7,7 @@ REPORT = Path ("reports/zap-report.json")
 
 # Initial policy: fail on High-risk findings.
 # Tune this policy after reviewing scanner results. 
-FAIL_LEVELS = ("high")
+FAIL_LEVELS = ("high",)
 
 def main():
     if not REPORT.exists():
@@ -27,15 +27,16 @@ def main():
     for site in data.get("site", []):
         for alert in site.get("alerts", []):
          risk = alert.get("riskdesc", "Unknown").split() [0] .lower()
+         instances = alert.get("instances", [])
+         urls = sorted({i.get("uri", "") for i in instances if i.get("uri")})
 
-    finding = {
-        "risk": risk,
-        "name": alert.get("name", "Unamed finding"),
-        "url": alert.get("url", "Unknown URL"),
-        "description": alert.get("desc", ""),
-        "solution": alert.get("solution", ""),
-    }
-    findings.append (finding)
+            findings.append({
+               "risk": risk,
+               "name": alert.get("name", "Unamed finding"),
+               "urls": urls,
+               "description": alert.get("desc", ""),
+               "solution": alert.get("solution", ""),
+            })
 
     counts = Counter(item["risk"] for item in findings)
 
@@ -47,16 +48,16 @@ def main():
 
     for item in findings:
         print(f"\n[{item['risk'].upper()}] {item['name']}")
-    print(f"URL: {item['url']}")
-    print(f"Description: {item['description']}")
-    print(f"Remediation: {item['solution']}")
+        print(f"URL: {item['url']}")
+        print(f"Description: {item['description']}")
+        print(f"Remediation: {item['solution']}")
 
     blockers = [
         item for item in findings
             if item["risk"] in FAIL_LEVELS
     ]
 
-    print(f"\nPolicy blaocker: {len(blockers)}")
+    print(f"\nPolicy blockers: {len(blockers)}")
 
     if blockers:
         print("Security GATE: FAIL")
@@ -65,5 +66,5 @@ def main():
     print("Security GATE: PASS")
     return 0
 
-    if __name__ == "__main__":
-        sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

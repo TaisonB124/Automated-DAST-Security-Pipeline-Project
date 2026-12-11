@@ -30,12 +30,12 @@ def main():
          instances = alert.get("instances", [])
          urls = sorted({i.get("uri", "") for i in instances if i.get("uri")})
 
-            findings.append({
-               "risk": risk,
-               "name": alert.get("name", "Unamed finding"),
-               "urls": urls,
-               "description": alert.get("desc", ""),
-               "solution": alert.get("solution", ""),
+        findings.append({
+            "risk": risk,
+            "name": alert.get("name", "Unamed finding"),
+            "urls": urls,
+            "description": alert.get("desc", ""),
+            "solution": alert.get("solution", ""),
             })
 
     counts = Counter(item["risk"] for item in findings)

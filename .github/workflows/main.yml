@@ -137,7 +137,7 @@ jobs:
      - name: Analyze Findings
        if: steps.check_reports.outputs.found == 'true'
        run: | 
-        python "GITHUB_WORKSPACE/analyze_report.py"
+        python "$GITHUB_WORKSPACE/analyze_report.py"
         
      - name: Report unavailable
        if: steps.check_reports.outputs.found == 'false'

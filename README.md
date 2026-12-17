@@ -1,12 +1,9 @@
-# Automated-DAST-Security-Pipeline-Project
-
-
-This is an automated Dynamic Application Security Testing pipeline using OWASP ZAP, Docker, Python, and GitHub actions to create a CI/CD pipeline. The pipeline scans a deliberately vulnerable web application, generates machine-readable security reports, and uses custom Python logic to prioritize findings and enforce configurable security policies.
-I designed the workflow to make security testing repeatable and to help developers identify and remediate potential vulnerabilities earlier in the development lifecycle. 
 
 # ZAP Security Pipeline
 
-This is an automated dynamic application security testing (DAST) pipeline that scans a web application with OWASP ZAP, sorts the findings with Python and applies a pass/fail security gate. GitHub Actions orchestrates the run on a self-hosted Ubuntu runner using Podman.
+This is an automated Dynamic Application Security Testing (DAST) pipeline built with OWASP ZAP, Podman, Python and GitHub Actions on a self-hosted Ubuntu runner. It runs a baseline scan against a deliberately vulnerable web application (OWASP Juice Shop), generates HTML and JSON reports, and uses custom Python logic to summarize findings by risk level and enforce a configurable security gate.
+
+I designed the workflow to make security testing repeatable within continuous integration and to show how developers can identify and remediate potential vulnerabilities earlier in the development lifecycle.
 
 The test target is [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/), a deliberately vulnerable practice application.
 
@@ -97,8 +94,15 @@ The pipeline fails on any **High** risk finding. Warnings are not proof of an ex
 
 - Handle accepted risks and false positives
 - Compare new findings against existing ones
+- Add more automation elements to the workflow to make it an official CI/CD pipeline
 - Host the test environment on AWS
 
 ## Lessons Learned
-- I learned how GitHub actions work and trouble-shooting the errors it gave. I eneded up running this 
+- Dynamic application security testing: I ran OWASP ZAP baseline scans and learned how passive scanning differs from active attacks.
+- Vulnerability triage: I learned how to interpret findings by risk level, reviewed remediation guidance and learned that a passing gate doesn't mean an application is secure.
+- Web security fundamentals: Got a chance to research more into the findings related to security headers such as CSP, COEP and COOP, as well as CORS and caching behavior.
+- Containerization: I used Podman to run the target and scanner, connect them over a container network, mount volumes and clean up afterward.
+- CI with GitHub Actions: Learned how to write a YAML workflow with triggers, dependent jobs, conditional steps and report artifacts.
+- Python automation: I wrote a Python script to parse JSON reports, count findings and enforce a security gate with exit codes.
+- Linux and troubleshooting: I troubleshot shell commands, file permissions and pipeline behavior.
 

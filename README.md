@@ -58,6 +58,9 @@ zap-security-pipeline/
 
 Use a dedicated user for the runner, and do not let untrusted pull requests run on it.
 
+<img width="1213" height="982" alt="Screenshot 2026-12-05 185315" src="https://github.com/user-attachments/assets/810264e6-5152-4758-8048-90b1ca093909" />
+
+
 The pipeline fails on any **High** risk finding. Warnings are not proof of an exploitable vulnerability, so review the evidence and affected endpoint before drawing conclusions.
 
 ## Findings
